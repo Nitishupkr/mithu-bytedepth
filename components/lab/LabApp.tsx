@@ -145,7 +145,7 @@ export function LabApp({ brand }: { brand: string }) {
             const active = s.id === stage;
             const Icon = s.icon;
             return (
-              <button key={s.id} onClick={() => setStage(s.id)} aria-current={active ? "step" : undefined} className={`shrink-0 inline-flex items-center gap-2 rounded-full pl-2 pr-4 min-h-11 text-sm font-semibold border transition-all ${active ? "bg-white text-ink border-white shadow-xl" : "bg-white/10 text-white border-white/25 hover:bg-white/20"}`}>
+              <button key={s.id} onClick={() => setStage(s.id)} aria-current={active ? "step" : undefined} className={`shrink-0 inline-flex items-center gap-2 rounded-full pl-2 pr-4 min-h-11 text-sm font-semibold border transition-all ${active ? "bg-white text-[#0a1330] border-white shadow-xl" : "bg-white/10 text-white border-white/25 hover:bg-white/20"}`}>
                 <span className={`size-7 rounded-full grid place-items-center text-xs ${done[s.id] ? "bg-emerald-400 text-white" : active ? "bg-brand text-white" : "bg-white/20"}`}>{done[s.id] ? <Check size={14} /> : <Icon size={14} />}</span>
                 <span className="opacity-60 num">{i + 1}</span> {s.label}
               </button>
@@ -191,7 +191,7 @@ function KeyPanel({ cfg, onSaved }: { cfg: GeminiConfig | null; onSaved: () => v
         <ol className="mt-2 text-sm text-slate-600 grid gap-1.5 list-decimal pl-5">
           <li>Open <a className="text-brand font-semibold inline-flex items-center gap-1" href="https://aistudio.google.com/apikey" target="_blank" rel="noreferrer">Google AI Studio <ExternalLink size={12} /></a> and sign in with Google.</li>
           <li>Click <b>Create API key</b> and copy it. No card needed on the free tier.</li>
-          <li>Paste it here to use it on this device, or add it in Vercel as <code className="text-xs bg-white/70 px-1.5 py-0.5 rounded">GEMINI_API_KEY</code> so it works on every device you sign in on.</li>
+          <li>Paste it here to use it on this device, or add it in Vercel as <code className="text-xs bg-white/10 px-1.5 py-0.5 rounded">GEMINI_API_KEY</code> so it works on every device you sign in on.</li>
         </ol>
         <p className="text-xs text-slate-500 mt-3">Free keys have per-minute and daily limits, and Google may use free-tier prompts to improve its products. {cfg ? `Now using ${cfg.source === "server" ? "the key from Vercel" : "a key saved on this device"} with ${cfg.model}.` : ""}</p>
       </div>

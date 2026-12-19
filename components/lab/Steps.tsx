@@ -33,9 +33,9 @@ export function useRun() {
   return { busy, err, run, setErr };
 }
 
-export const Err = ({ msg }: { msg: string }) => (msg ? <p className="mt-3 rounded-2xl bg-rose-50/80 border border-rose-200 px-4 py-2.5 text-sm text-rose-700" role="alert">{msg}</p> : null);
+export const Err = ({ msg }: { msg: string }) => (msg ? <p className="mt-3 rounded-2xl bg-rose-50 border border-rose-600/40 px-4 py-2.5 text-sm text-rose-700" role="alert">{msg}</p> : null);
 
-export const Tile = ({ children, className = "" }: { children: React.ReactNode; className?: string }) => <div className={`rounded-2xl bg-white/60 border border-white/80 p-4 ${className}`}>{children}</div>;
+export const Tile = ({ children, className = "" }: { children: React.ReactNode; className?: string }) => <div className={`rounded-2xl bg-white/[0.05] border border-white/10 p-4 ${className}`}>{children}</div>;
 
 const Spin = () => <Loader2 size={16} className="animate-spin" />;
 
@@ -147,7 +147,7 @@ export function ScriptStep({ p, set, brand, next }: StepProps) {
         </div>
         <div className="grid gap-2 md:grid-cols-3">
           {s.hooks.map((h, i) => (
-            <div key={i} className={`rounded-2xl p-3 border transition-all ${s.hook === i ? "glass-deep" : "bg-white/60 border-white/80"}`}>
+            <div key={i} className={`rounded-2xl p-3 border transition-all ${s.hook === i ? "glass-deep" : "bg-white/[0.05] border-white/10"}`}>
               <button className={`text-xs font-semibold uppercase tracking-wider ${s.hook === i ? "text-white/80" : "text-brand"}`} onClick={() => edit((x) => ({ ...x, hook: i }))}>{s.hook === i ? "✓ Using this hook" : `Use hook ${i + 1}`}</button>
               <textarea aria-label={`Hook ${i + 1}`} className={`mt-1 w-full bg-transparent outline-none resize-none text-[15px] font-semibold leading-snug ${s.hook === i ? "text-white" : "text-ink"}`} rows={3} value={h} onChange={(e) => { const v = e.target.value; edit((x) => ({ ...x, hooks: x.hooks.map((y, k) => (k === i ? v : y)) })); }} />
             </div>
@@ -160,12 +160,12 @@ export function ScriptStep({ p, set, brand, next }: StepProps) {
         <p className="text-sm text-slate-500 mb-4">Edit anything. Your changes are saved and used for the shots and the edit.</p>
         <div className="grid gap-3">
           {s.beats.map((b, i) => (
-            <div key={i} className="grid gap-2 md:grid-cols-[90px_minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)_36px] items-start rounded-2xl bg-white/60 border border-white/80 p-3">
+            <div key={i} className="grid gap-2 md:grid-cols-[90px_minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)_36px] items-start rounded-2xl bg-white/[0.05] border border-white/10 p-3">
               <input aria-label="Time" className="field !min-h-9 !px-3 text-sm font-semibold" value={b.time} onChange={(e) => { const v = e.target.value; edit((x) => ({ ...x, beats: x.beats.map((y, k) => (k === i ? { ...y, time: v } : y)) })); }} />
               <textarea aria-label="Spoken line" className="field !min-h-[72px] text-[15px]" value={b.line} onChange={(e) => { const v = e.target.value; edit((x) => ({ ...x, beats: x.beats.map((y, k) => (k === i ? { ...y, line: v } : y)) })); }} />
               <textarea aria-label="On-screen text" className="field !min-h-[72px] text-sm font-semibold" placeholder="On-screen text" value={b.onScreen} onChange={(e) => { const v = e.target.value; edit((x) => ({ ...x, beats: x.beats.map((y, k) => (k === i ? { ...y, onScreen: v } : y)) })); }} />
               <textarea aria-label="Visual" className="field !min-h-[72px] text-sm" placeholder="Visual" value={b.visual} onChange={(e) => { const v = e.target.value; edit((x) => ({ ...x, beats: x.beats.map((y, k) => (k === i ? { ...y, visual: v } : y)) })); }} />
-              <button aria-label="Remove beat" className="size-9 grid place-items-center rounded-full text-slate-400 hover:text-rose-600 hover:bg-white" onClick={() => edit((x) => ({ ...x, beats: x.beats.filter((_, k) => k !== i) }))}><Trash2 size={16} /></button>
+              <button aria-label="Remove beat" className="size-9 grid place-items-center rounded-full text-slate-400 hover:text-rose-600 hover:bg-white/10" onClick={() => edit((x) => ({ ...x, beats: x.beats.filter((_, k) => k !== i) }))}><Trash2 size={16} /></button>
             </div>
           ))}
           <button className="btn-ghost btn-sm justify-self-start" onClick={() => edit((x) => ({ ...x, beats: [...x.beats, { time: "", line: "", onScreen: "", visual: "" }] }))}><Plus size={14} /> Add a beat</button>
@@ -233,7 +233,7 @@ export function ShotsStep({ p, set, brand, next }: StepProps) {
             <button className="btn-primary btn-sm" onClick={next}>I've shot it: add footage <ArrowRight size={14} /></button>
           </div>
         </div>
-        <div className="h-2 rounded-full bg-white/70 mt-4 overflow-hidden"><div className="h-full bg-gradient-to-r from-brand to-sky-400 transition-all" style={{ width: `${(done / Math.max(1, shots.length)) * 100}%` }} /></div>
+        <div className="h-2 rounded-full bg-white/10 mt-4 overflow-hidden"><div className="h-full bg-gradient-to-r from-brand to-sky-400 transition-all" style={{ width: `${(done / Math.max(1, shots.length)) * 100}%` }} /></div>
       </div>
       <div className="grid gap-3 md:grid-cols-2">
         {shots.map((s: Shot, i) => (
@@ -310,7 +310,7 @@ export function FootageStep({ p, set, brand, files, setFiles, next, projectKey }
     return (
       <div className="card p-5 md:p-6">
         <label
-          className="block rounded-[22px] border-2 border-dashed border-brand/30 bg-white/40 hover:bg-white/70 transition-colors p-6 text-center cursor-pointer"
+          className="block rounded-[22px] border-2 border-dashed border-brand/30 bg-white/[0.03] hover:bg-white/[0.07] transition-colors p-6 text-center cursor-pointer"
           onDragOver={(e) => e.preventDefault()}
           onDrop={(e) => { e.preventDefault(); void add(e.dataTransfer.files, kind); }}
         >
@@ -325,7 +325,7 @@ export function FootageStep({ p, set, brand, files, setFiles, next, projectKey }
             const ok = kind === "footage" ? c.analysis : c.style;
             const missing = !files.has(c.id);
             return (
-              <div key={c.id} className="rounded-2xl bg-white/60 border border-white/80 p-3">
+              <div key={c.id} className="rounded-2xl bg-white/[0.05] border border-white/10 p-3">
                 <div className="flex items-center gap-3">
                   <div className={`size-9 shrink-0 rounded-xl grid place-items-center ${ok ? "bg-emerald-500 text-white" : "bg-sky text-brand"}`}>{status[c.id] ? <Spin /> : ok ? <CheckCircle2 size={18} /> : <Film size={16} />}</div>
                   <div className="min-w-0 flex-1">
