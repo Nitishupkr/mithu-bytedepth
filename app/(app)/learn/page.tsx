@@ -49,7 +49,7 @@ const Steps = ({ items }: { items: string[][] | string[] }) => (
   <ol className="grid gap-3">
     {items.map((x, i) => (
       <li key={i} className="flex gap-3">
-        <span className="display grid place-items-center size-7 shrink-0 rounded-lg bg-sky text-brand font-extrabold text-sm">{i + 1}</span>
+        <span className="display grid place-items-center size-7 shrink-0 rounded-full bg-gradient-to-b from-[#4b74ff] to-brand text-white shadow-[0_6px_14px_-6px_rgba(47,91,255,0.8)] font-extrabold text-sm">{i + 1}</span>
         {Array.isArray(x) ? <div><div className="font-semibold">{x[0]}</div><div className="text-sm text-slate-500">{x[1]}</div></div> : <div className="text-[15px]">{x}</div>}
       </li>
     ))}

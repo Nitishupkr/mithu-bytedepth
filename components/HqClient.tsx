@@ -31,15 +31,15 @@ export function UnitEconomics({ initial, cur }: { initial?: UE; cur: string }) {
       <section className="card p-5">
         <h2 className="font-bold mb-4">What each order leaves you</h2>
         <div className="grid grid-cols-3 gap-3 mb-5">
-          <div className={`rounded-2xl p-4 ${e.profit >= 0 ? "bg-brand" : "bg-rose-600"} text-white`}><div className="text-xs font-semibold opacity-80">Profit per order</div><div className="display text-2xl font-extrabold">{money(e.profit, cur)}</div><div className="text-xs opacity-80">{e.margin.toFixed(0)}% of order</div></div>
-          <div className="rounded-2xl bg-sky p-4"><div className="text-xs font-semibold text-slate-500">Break-even CPA</div><div className="display text-2xl font-extrabold">{money(e.breakEvenCpa, cur)}</div><div className="text-xs text-slate-500">max ad cost per order</div></div>
-          <div className="rounded-2xl bg-sky p-4"><div className="text-xs font-semibold text-slate-500">Break-even ROAS</div><div className="display text-2xl font-extrabold">{e.breakEvenRoas ? e.breakEvenRoas.toFixed(2) + "×" : "—"}</div><div className="text-xs text-slate-500">below this, ads lose money</div></div>
+          <div className={`rounded-2xl p-4 ${e.profit >= 0 ? "bg-brand" : "bg-rose-600"} text-white`}><div className="text-xs font-semibold opacity-80">Profit per order</div><div className="num text-[26px] font-bold">{money(e.profit, cur)}</div><div className="text-xs opacity-80">{e.margin.toFixed(0)}% of order</div></div>
+          <div className="rounded-2xl bg-white/60 border border-white/80 p-4"><div className="text-xs font-semibold text-slate-500">Break-even CPA</div><div className="num text-[26px] font-bold">{money(e.breakEvenCpa, cur)}</div><div className="text-xs text-slate-500">max ad cost per order</div></div>
+          <div className="rounded-2xl bg-white/60 border border-white/80 p-4"><div className="text-xs font-semibold text-slate-500">Break-even ROAS</div><div className="num text-[26px] font-bold">{e.breakEvenRoas ? e.breakEvenRoas.toFixed(2) + "×" : "—"}</div><div className="text-xs text-slate-500">below this, ads lose money</div></div>
         </div>
         <div className="grid gap-2.5">
           {rows.map(([l, v]) => (
             <div key={l} className="grid grid-cols-[minmax(0,9.5rem)_minmax(0,1fr)_auto] gap-3 items-center text-sm">
               <span>{l}</span>
-              <div className="h-3 rounded-full bg-sky overflow-hidden"><div className={`h-full rounded-full ${v >= 0 ? "bg-brand" : "bg-rose-400"}`} style={{ width: `${(Math.abs(v) / max) * 100}%` }} /></div>
+              <div className="h-3 rounded-full bg-brand/10 overflow-hidden"><div className={`h-full rounded-full ${v >= 0 ? "bg-brand" : "bg-rose-400"}`} style={{ width: `${(Math.abs(v) / max) * 100}%` }} /></div>
               <b className="tabular-nums">{money(v, cur)}</b>
             </div>
           ))}
@@ -81,7 +81,7 @@ export function WeekPlanner() {
   const [err, setErr] = useState("");
   const [added, setAdded] = useState(false);
   return (
-    <section className="rounded-3xl bg-gradient-to-br from-navy to-brand text-white p-6">
+    <section className="rounded-[32px] glass-deep p-6">
       <div className="flex flex-wrap justify-between gap-3 items-start">
         <div>
           <h2 className="text-xl font-extrabold flex items-center gap-2"><Sparkles size={20} /> Plan my week</h2>
@@ -106,7 +106,7 @@ export function WeekPlanner() {
       {r && (
         <div className="mt-5 grid gap-4 md:grid-cols-2">
           <div>
-            <div className="display text-2xl font-extrabold">{r.focus}</div>
+            <div className="num text-[26px] font-bold">{r.focus}</div>
             <p className="text-blue-100 mt-2">{r.insight}</p>
             <div className="mt-4 rounded-2xl bg-white/10 p-4 text-sm"><b>Shoot day:</b> {r.shootDay}</div>
           </div>

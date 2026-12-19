@@ -6,7 +6,7 @@ export function RangePicker({ value }: { value: number }) {
   const path = usePathname();
   const params = useSearchParams();
   return (
-    <div className="inline-flex rounded-xl border border-line bg-white p-1" role="group" aria-label="Date range">
+    <div className="inline-flex rounded-full glass p-1" role="group" aria-label="Date range">
       {[7, 30, 90].map((r) => (
         <button
           key={r}
@@ -15,7 +15,7 @@ export function RangePicker({ value }: { value: number }) {
             p.set("range", String(r));
             router.push(`${path}?${p}`);
           }}
-          className={`rounded-lg px-3 min-h-9 text-sm font-semibold ${value === r ? "bg-brand text-white" : "text-slate-600 hover:text-brand"}`}
+          className={`rounded-full px-4 min-h-9 text-sm font-semibold transition-all ${value === r ? "btn-primary !min-h-9 !px-4" : "text-slate-600 hover:text-brand"}`}
         >
           {r} days
         </button>

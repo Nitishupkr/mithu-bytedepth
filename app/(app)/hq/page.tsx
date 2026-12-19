@@ -29,11 +29,11 @@ export default async function HQ() {
           {tgt ? (
             <>
               <div className="grid grid-cols-3 gap-3">
-                <div className="rounded-2xl bg-sky p-4"><div className="text-xs text-slate-500 font-semibold">So far</div><div className="display text-2xl font-extrabold">{money(rev, cur)}</div><div className="text-xs text-slate-500">of {money(tgt, cur)}</div></div>
-                <div className="rounded-2xl bg-sky p-4"><div className="text-xs text-slate-500 font-semibold">On pace for</div><div className="display text-2xl font-extrabold">{money(pace, cur)}</div><div className={`text-xs font-semibold ${pace >= tgt ? "text-emerald-600" : "text-rose-600"}`}>{pace >= tgt ? "On track" : `Short by ${money(tgt - pace, cur)}`}</div></div>
-                <div className="rounded-2xl bg-sky p-4"><div className="text-xs text-slate-500 font-semibold">Needed per day</div><div className="display text-2xl font-extrabold">{money(Math.max(0, (tgt - rev) / left), cur)}</div><div className="text-xs text-slate-500">{left} days left</div></div>
+                <div className="rounded-2xl bg-white/60 border border-white/80 p-4"><div className="text-xs text-slate-500 font-semibold">So far</div><div className="num text-[26px] font-bold">{money(rev, cur)}</div><div className="text-xs text-slate-500">of {money(tgt, cur)}</div></div>
+                <div className="rounded-2xl bg-white/60 border border-white/80 p-4"><div className="text-xs text-slate-500 font-semibold">On pace for</div><div className="num text-[26px] font-bold">{money(pace, cur)}</div><div className={`text-xs font-semibold ${pace >= tgt ? "text-emerald-600" : "text-rose-600"}`}>{pace >= tgt ? "On track" : `Short by ${money(tgt - pace, cur)}`}</div></div>
+                <div className="rounded-2xl bg-white/60 border border-white/80 p-4"><div className="text-xs text-slate-500 font-semibold">Needed per day</div><div className="num text-[26px] font-bold">{money(Math.max(0, (tgt - rev) / left), cur)}</div><div className="text-xs text-slate-500">{left} days left</div></div>
               </div>
-              <div className="mt-5 h-4 rounded-full bg-sky overflow-hidden"><div className="h-full rounded-full bg-brand" style={{ width: `${pctDone}%` }} /></div>
+              <div className="mt-5 h-4 rounded-full bg-brand/10 overflow-hidden"><div className="h-full rounded-full bg-gradient-to-r from-brand to-[#7ea0ff]" style={{ width: `${pctDone}%` }} /></div>
               <div className="flex justify-between text-xs text-slate-500 mt-1"><span>{pctDone.toFixed(0)}% done</span><span>{((dayOfMonth / dim) * 100).toFixed(0)}% of the month gone</span></div>
             </>
           ) : (

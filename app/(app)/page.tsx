@@ -53,12 +53,12 @@ export default async function Overview({ searchParams }: { searchParams: Promise
       )}
 
       {/* Hero band */}
-      <section className="rounded-3xl bg-gradient-to-br from-navy via-[#163a8a] to-brand text-white p-6 md:p-8 mb-6 overflow-hidden relative">
+      <section className="rounded-[32px] glass-deep p-6 md:p-8 mb-6 overflow-hidden relative">
         <div className="absolute -right-24 -top-24 size-72 rounded-full bg-white/5" aria-hidden />
         <div className="grid gap-6 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] relative">
           <div>
             <div className="text-blue-100 text-sm font-semibold">{hasStore ? "Total store revenue" : "Revenue from Meta Ads"}</div>
-            <div className="display text-[44px] md:text-[56px] font-extrabold leading-none mt-2">{money(headlineRevenue, cur)}</div>
+            <div className="num text-[48px] md:text-[68px] font-bold leading-none mt-2">{money(headlineRevenue, cur)}</div>
             <div className="mt-2 text-sm text-blue-100">
               {prevHeadline ? <>{(delta(headlineRevenue, prevHeadline) ?? 0) >= 0 ? "▲" : "▼"} {Math.abs(delta(headlineRevenue, prevHeadline) ?? 0).toFixed(0)}% vs the {range} days before</> : "No earlier period to compare yet"}
             </div>
@@ -77,7 +77,7 @@ export default async function Overview({ searchParams }: { searchParams: Promise
             ].map(([l, v, d]) => (
               <div key={String(l)} className="rounded-2xl bg-white/10 backdrop-blur p-4">
                 <div className="text-xs text-blue-100 font-semibold">{l}</div>
-                <div className="display text-2xl font-extrabold mt-0.5">{v}</div>
+                <div className="num text-[26px] font-bold mt-0.5">{v}</div>
                 <div className="text-[11px] text-blue-100 mt-0.5">{d === null ? "—" : `${(d as number) >= 0 ? "▲" : "▼"} ${Math.abs(d as number).toFixed(0)}%`}</div>
               </div>
             ))}
@@ -109,8 +109,8 @@ export default async function Overview({ searchParams }: { searchParams: Promise
         <Card title="Share of sales from Meta" sub="Meta-attributed revenue ÷ total store revenue">
           <Donut value={t.metaShare} label={hasStore ? "of store revenue" : "needs store sales"} />
           <div className="grid grid-cols-2 gap-3 mt-4 text-sm">
-            <div className="rounded-xl bg-sky p-3"><div className="text-xs text-slate-500">Meta revenue</div><b>{money(t.metaRevenue, cur)}</b></div>
-            <div className="rounded-xl bg-sky p-3"><div className="text-xs text-slate-500">Other channels</div><b>{hasStore ? money(Math.max(0, t.storeRevenue - t.metaRevenue), cur) : "—"}</b></div>
+            <div className="rounded-2xl bg-white/60 border border-white/80 p-3"><div className="text-xs text-slate-500">Meta revenue</div><b>{money(t.metaRevenue, cur)}</b></div>
+            <div className="rounded-2xl bg-white/60 border border-white/80 p-3"><div className="text-xs text-slate-500">Other channels</div><b>{hasStore ? money(Math.max(0, t.storeRevenue - t.metaRevenue), cur) : "—"}</b></div>
           </div>
         </Card>
       </div>
@@ -167,8 +167,8 @@ export default async function Overview({ searchParams }: { searchParams: Promise
         <Card title="Content pipeline" right={<Link href="/board" className="text-sm font-semibold text-brand">Board →</Link>}>
           <div className="grid grid-cols-5 gap-1.5 text-center">
             {stageCounts.map(({ s, n }) => (
-              <div key={s} className="rounded-xl bg-sky py-3">
-                <div className="display text-xl font-extrabold text-brand">{n}</div>
+              <div key={s} className="rounded-2xl bg-white/60 border border-white/80 py-3">
+                <div className="num text-2xl font-bold text-brand">{n}</div>
                 <div className="text-[11px] text-slate-500">{s}</div>
               </div>
             ))}
