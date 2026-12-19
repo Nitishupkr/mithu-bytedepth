@@ -2,7 +2,8 @@ import "server-only";
 import Anthropic from "@anthropic-ai/sdk";
 import type { Settings } from "./constants";
 
-const client = new Anthropic();
+let _client: Anthropic | null = null;
+const getClient = () => (_client ??= new Anthropic());
 export const MODEL = process.env.CLAUDE_MODEL || "claude-opus-5-5";
 
 type Schema = Record<string, unknown>;
@@ -34,9 +35,9 @@ export class AiError extends Error {
 
 /** Ask Claude for JSON that matches `schema`. Refused requests fall back server-side to another model. */
 export async function askJson<T>(system: string, prompt: string, schema: Schema, effort: "low" | "medium" | "high" = "medium"): Promise<T> {
-  if (!process.env.ANTHROPIC_API_KEY) throw new AiError("Add ANTHROPIC_API_KEY in Vercel to turn on AI features.", 503);
+  if (!process.env.ANTHROPIC_API_KEY) throw new AiError("AI writing is off: no ANTHROPIC_API_KEY is set. Use the free Mithu Studio on claude.ai for scripts, or add a key in Vercel later.", 503);
   try {
-    const stream = client.beta.messages.stream({
+    const stream = getClient().beta.messages.stream({
       model: MODEL,
       max_tokens: 32000,
       betas: ["server-side-fallback-2026-07-01"],
