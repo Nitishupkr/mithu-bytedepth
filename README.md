@@ -44,7 +44,15 @@ At this point everything works with manual data: CSV import from Ads Manager, da
 4. Find your IDs: ad account id is in the Ads Manager URL (`act=123…`); Instagram user id comes from Graph API Explorer: `me/accounts?fields=instagram_business_account`.
 5. In Vercel add `META_ACCESS_TOKEN`, `META_AD_ACCOUNT_ID`, `META_IG_USER_ID` and redeploy.
 
-### 5. Optional: live Shopify sales
+### 5. Live Bytedepth sales from the Google Sheet
+1. console.cloud.google.com → create a project → enable the **Google Sheets API**.
+2. IAM & Admin → **Service accounts** → Create → open it → Keys → Add key → JSON. A file downloads.
+3. Open the ByteDepth Leads sheet → Share → paste the service account's email (ends in `iam.gserviceaccount.com`) → **Viewer**.
+4. In Vercel add `GOOGLE_SERVICE_ACCOUNT_JSON` (the whole file's text, type Secret) and `GOOGLE_SHEET_ID`, then redeploy.
+
+Rows whose Notes say TEST are left out. "Paid" rows count as orders.
+
+### 6. Optional: live Shopify sales
 1. Shopify admin → **Settings → Apps and sales channels → Develop apps → Create an app**.
 2. Admin API scopes: `read_orders`. Install the app and copy the Admin API access token.
 3. In Vercel add `SHOPIFY_STORE_DOMAIN` (`your-store.myshopify.com`) and `SHOPIFY_ADMIN_TOKEN`, then redeploy.

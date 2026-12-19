@@ -53,7 +53,7 @@ export default async function AdsPage({ searchParams }: { searchParams: Promise<
     <>
       <PageHead title={`Meta Ads & ${settings.brand || "Bytedepth"} sales`} sub="Real ROAS, cost per purchase and how much of your revenue Meta drives.">
         <SourceTag live={biz.sources.ads === "meta"} label={biz.sources.ads === "meta" ? "Meta Ads live" : "Ads: manual"} />
-        <SourceTag live={biz.sources.store === "shopify"} label={biz.sources.store === "shopify" ? "Shopify live" : "Store: manual"} />
+        <SourceTag live={biz.sources.store !== "manual"} label={biz.sources.store === "sheet" ? "Sales sheet live" : biz.sources.store === "shopify" ? "Shopify live" : "Store: manual"} />
         <RangePicker value={range} />
       </PageHead>
       {(biz.sources.errors.length > 0 || br.error) && <div className="card border-amber-200 bg-amber-50 p-4 mb-6 text-sm text-amber-800">{[...biz.sources.errors, br.error].filter(Boolean).map((e) => <div key={e}>{e}</div>)}</div>}
@@ -86,7 +86,7 @@ export default async function AdsPage({ searchParams }: { searchParams: Promise<
       )}
       {br.ads.length > 0 && <Card title="Top ads by spend" sub="Find the creatives to scale and the ones to replace" className="mb-6"><BreakdownTable rows={br.ads} cur={cur} be={be} label="Ad" /></Card>}
 
-      <div className="mb-6"><AdsData adsLive={biz.sources.ads === "meta"} storeLive={biz.sources.store === "shopify"} /></div>
+      <div className="mb-6"><AdsData adsLive={biz.sources.ads === "meta"} storeLive={biz.sources.store !== "manual"} /></div>
 
       <Card title="Daily log">
         <div className="overflow-x-auto max-h-[480px]">

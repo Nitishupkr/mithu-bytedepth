@@ -1,6 +1,7 @@
 import { getSettings } from "@/lib/data";
 import { metaAdsConfigured, igConfigured } from "@/lib/meta";
 import { shopifyConfigured } from "@/lib/shopify";
+import { sheetConfigured } from "@/lib/sheet";
 import { PageHead, Card, SourceTag } from "@/components/ui";
 import { SettingsForm } from "@/components/SettingsForm";
 
@@ -10,6 +11,7 @@ export default async function SettingsPage() {
     ["Claude (scripts and insights)", Boolean(process.env.ANTHROPIC_API_KEY), "ANTHROPIC_API_KEY"],
     ["Meta Ads", metaAdsConfigured(), "META_ACCESS_TOKEN, META_AD_ACCOUNT_ID"],
     ["Instagram", igConfigured(), "META_ACCESS_TOKEN, META_IG_USER_ID"],
+    ["Bytedepth sales sheet", sheetConfigured(), "GOOGLE_SHEET_ID, GOOGLE_SERVICE_ACCOUNT_JSON"],
     ["Shopify store sales", shopifyConfigured(), "SHOPIFY_STORE_DOMAIN, SHOPIFY_ADMIN_TOKEN"],
   ];
   return (

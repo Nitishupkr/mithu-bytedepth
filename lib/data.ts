@@ -4,6 +4,7 @@ import { DEFAULT_SETTINGS, type Settings } from "./constants";
 import { dayList, daysAgo } from "./format";
 import { metaAdDays, metaAdsConfigured, metaCampaigns, metaTopAds, type AdBreakdown, igConfigured, igAccount, igMedia, igDailyReach, type IgAccount, type IgMedia } from "./meta";
 import { shopifyConfigured, shopifyDays } from "./shopify";
+import { sheetConfigured, sheetDays } from "./sheet";
 
 export async function getSettings(): Promise<Settings> {
   const sb = await supabaseServer();
@@ -52,7 +53,7 @@ export function totals(days: Day[]): Totals {
   };
 }
 
-export type Sources = { ads: "meta" | "manual"; store: "shopify" | "manual"; ig: "live" | "manual"; errors: string[] };
+export type Sources = { ads: "meta" | "manual"; store: "sheet" | "shopify" | "manual"; ig: "live" | "manual"; errors: string[] };
 
 /** Daily ads + store numbers for the last `range` days and the period before it (for comparisons). */
 export async function getBusinessDays(range: number) {
@@ -77,7 +78,15 @@ export async function getBusinessDays(range: number) {
   }
 
   let store: { day: string; orders: number; revenue: number }[] = [];
-  if (shopifyConfigured()) {
+  if (sheetConfigured()) {
+    try {
+      store = await sheetDays(since, until);
+      sources.store = "sheet";
+    } catch (e) {
+      errors.push("Bytedepth sales sheet: " + (e as Error).message);
+    }
+  }
+  if (sources.store === "manual" && shopifyConfigured()) {
     try {
       store = await shopifyDays(since, until);
       sources.store = "shopify";

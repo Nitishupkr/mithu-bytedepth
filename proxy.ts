@@ -13,10 +13,10 @@ export async function proxy(request: NextRequest) {
       },
     },
   });
-  const { data } = await sb.auth.getUser();
+  const { data } = await sb.auth.getClaims();
   const path = request.nextUrl.pathname;
   const isPublic = path.startsWith("/login");
-  if (!data.user && !isPublic) {
+  if (!data?.claims && !isPublic) {
     if (path.startsWith("/api/")) return NextResponse.json({ error: "Sign in first" }, { status: 401 });
     const url = request.nextUrl.clone();
     url.pathname = "/login";

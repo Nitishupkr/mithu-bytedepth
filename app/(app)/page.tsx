@@ -8,6 +8,7 @@ import { PageHead, Card, Kpi, SourceTag, Empty } from "@/components/ui";
 import { RangePicker } from "@/components/RangePicker";
 import { RevenueSpend, RoasTrend, Spark, Donut, Funnel } from "@/components/charts";
 import { InsightsPanel, type Insight } from "@/components/InsightsPanel";
+import { SalesPanel } from "@/components/SalesPanel";
 
 export default async function Overview({ searchParams }: { searchParams: Promise<{ range?: string }> }) {
   const range = [7, 30, 90].includes(Number((await searchParams).range)) ? Number((await searchParams).range) : 30;
@@ -40,7 +41,7 @@ export default async function Overview({ searchParams }: { searchParams: Promise
     <>
       <PageHead title={`${greet}, Nitish`} sub={`${settings.brand || "Bytedepth"} and @${settings.handle || "nitisfoundry"} over the last ${range} days.`}>
         <SourceTag live={biz.sources.ads === "meta"} label={biz.sources.ads === "meta" ? "Meta Ads live" : "Ads: manual data"} />
-        <SourceTag live={biz.sources.store === "shopify"} label={biz.sources.store === "shopify" ? "Shopify live" : "Store: manual data"} />
+        <SourceTag live={biz.sources.store !== "manual"} label={biz.sources.store === "sheet" ? "Sales sheet live" : biz.sources.store === "shopify" ? "Shopify live" : "Store: manual data"} />
         <SourceTag live={ig.live} label={ig.live ? "Instagram live" : "Instagram: manual log"} />
         <RangePicker value={range} />
       </PageHead>
@@ -93,7 +94,7 @@ export default async function Overview({ searchParams }: { searchParams: Promise
       {/* KPI grid */}
       <div className="grid gap-4 grid-cols-2 md:grid-cols-4 mb-6">
         <Kpi label="Purchases from Meta" value={compact(t.purchases)} delta={delta(t.purchases, p.purchases)}><Spark data={series} k="purchases" /></Kpi>
-        <Kpi label="Store orders" value={hasStore ? compact(t.orders) : "—"} delta={hasStore ? delta(t.orders, p.orders) : undefined} hint="Connect Shopify or add store sales"><Spark data={series} k="orders" /></Kpi>
+        <Kpi label="Store orders" value={hasStore ? compact(t.orders) : "—"} delta={hasStore ? delta(t.orders, p.orders) : undefined} hint="Connect your sales sheet or add store sales"><Spark data={series} k="orders" /></Kpi>
         <Kpi label="Click-through rate" value={pct(t.ctr, 2)} delta={delta(t.ctr, p.ctr)} hint={`${money(t.cpc, cur)} per click`} />
         <Kpi label="Cost per 1,000 views (CPM)" value={t.cpm ? money(t.cpm, cur) : "—"} delta={delta(t.cpm, p.cpm)} invert />
         <Kpi label="Average order value" value={t.aov ? money(t.aov, cur) : "—"} delta={hasStore ? delta(t.aov, p.aov) : undefined} hint="Needs store sales" />
@@ -104,7 +105,7 @@ export default async function Overview({ searchParams }: { searchParams: Promise
 
       <div className="grid gap-6 lg:grid-cols-3 mb-6">
         <Card title="Revenue vs ad spend" sub="Daily. Bars are spend, lines are revenue." className="lg:col-span-2">
-          {hasAds || hasStore ? <RevenueSpend data={series} cur={cur} hasStore={hasStore} /> : <Empty title="No ads or sales data yet">Connect Meta Ads and Shopify in Vercel, or add numbers on the <Link className="text-brand underline" href="/ads">Meta Ads &amp; sales</Link> page.</Empty>}
+          {hasAds || hasStore ? <RevenueSpend data={series} cur={cur} hasStore={hasStore} /> : <Empty title="No ads or sales data yet">Connect Meta Ads and your sales sheet in Vercel, or add numbers on the <Link className="text-brand underline" href="/ads">Meta Ads &amp; sales</Link> page.</Empty>}
         </Card>
         <Card title="Share of sales from Meta" sub="Meta-attributed revenue ÷ total store revenue">
           <Donut value={t.metaShare} label={hasStore ? "of store revenue" : "needs store sales"} />
@@ -133,6 +134,8 @@ export default async function Overview({ searchParams }: { searchParams: Promise
           )}
         </Card>
       </div>
+
+      <SalesPanel since={biz.since} until={biz.until} cur={cur} />
 
       <div className="mb-6">
         <InsightsPanel initial={(lastInsight.data?.content as Insight) ?? null} at={lastInsight.data?.created_at ?? null} range={range} />

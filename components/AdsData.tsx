@@ -64,7 +64,7 @@ export function AdsData({ adsLive, storeLive }: { adsLive: boolean; storeLive: b
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="font-bold">Add numbers by hand</h2>
-          <p className="text-sm text-slate-500 max-w-prose">{adsLive && storeLive ? "Meta Ads and Shopify are live, so nothing is needed here." : `${adsLive ? "" : "Meta Ads isn't connected: import a daily CSV from Ads Manager (breakdown By time › Day; columns Amount spent, Impressions, Link clicks, Purchases, Purchases conversion value). "}${storeLive ? "" : "Shopify isn't connected: add each day's total store orders and revenue."}`}</p>
+          <p className="text-sm text-slate-500 max-w-prose">{adsLive && storeLive ? "Meta Ads and store sales are live, so nothing is needed here." : `${adsLive ? "" : "Meta Ads isn't connected: import a daily CSV from Ads Manager (breakdown By time › Day; columns Amount spent, Impressions, Link clicks, Purchases, Purchases conversion value). "}${storeLive ? "" : "Store sales aren't connected: add each day's total orders and revenue."}`}</p>
         </div>
         <div className="flex gap-2">
           {!adsLive && (
