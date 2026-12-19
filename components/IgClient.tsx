@@ -33,7 +33,7 @@ export function PostEditor({ post, label = "Log a post" }: { post?: P; label?: s
       {open && (
         <div className="fixed inset-0 z-50 bg-navy/50 grid place-items-center p-4" onClick={() => setOpen(false)}>
           <form
-            className="bg-white rounded-3xl w-full max-w-2xl max-h-[88vh] overflow-auto p-6"
+            className="bg-panel rounded-3xl w-full max-w-2xl max-h-[88vh] overflow-auto p-6"
             onClick={(e) => e.stopPropagation()}
             action={async (fd) => { await savePost(fd); setOpen(false); }}
           >

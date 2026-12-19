@@ -72,7 +72,7 @@ export function PlanView({ p }: { p: Plan }) {
       <h3 className="font-bold mt-6 mb-2">Pick a hook</h3>
       <div className="grid gap-2 md:grid-cols-3">
         {p.hooks.map((h, i) => (
-          <div key={i} className="rounded-2xl bg-white/60 border border-white/80 p-3">
+          <div key={i} className="rounded-2xl bg-white/[0.05] border border-white/10 p-3">
             <div className="text-[11px] font-bold text-brand">Option {i + 1} · {h.style}</div>
             <div className="font-semibold mt-1">{h.line}</div>
             <div className="text-xs text-slate-500 mt-1">{h.why}</div>
@@ -95,7 +95,7 @@ export function PlanView({ p }: { p: Plan }) {
       <h3 className="font-bold mt-6 mb-2">Shot list</h3>
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {p.shots.map((s) => (
-          <div key={s.n} className="rounded-2xl border border-line p-4 bg-white">
+          <div key={s.n} className="rounded-2xl border border-line p-4 bg-panel">
             <div className="flex items-center gap-3">
               <span className="num text-[26px] font-bold text-brand">{s.n}</span>
               <div className="min-w-0">
@@ -123,7 +123,7 @@ export function PlanView({ p }: { p: Plan }) {
           <h4 className="font-bold text-sm">Edit it like this</h4>
           <ol className="list-decimal pl-5 text-sm text-slate-600 grid gap-1 mt-1">{p.edit.map((x, i) => <li key={i}>{x}</li>)}</ol>
           <h4 className="font-bold text-sm mt-4">Caption</h4>
-          <div className="mt-1 whitespace-pre-wrap rounded-2xl bg-white/60 border border-white/80 p-3 text-sm">{p.caption}{"\n\n"}{p.cta}{"\n\n"}{p.hashtags.map((h) => (h.startsWith("#") ? h : "#" + h)).join(" ")}</div>
+          <div className="mt-1 whitespace-pre-wrap rounded-2xl bg-white/[0.05] border border-white/10 p-3 text-sm">{p.caption}{"\n\n"}{p.cta}{"\n\n"}{p.hashtags.map((h) => (h.startsWith("#") ? h : "#" + h)).join(" ")}</div>
         </div>
       </div>
     </div>

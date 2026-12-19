@@ -91,7 +91,7 @@ export default async function AdsPage({ searchParams }: { searchParams: Promise<
       <Card title="Daily log">
         <div className="overflow-x-auto max-h-[480px]">
           <table className="tbl">
-            <thead className="sticky top-0 bg-white"><tr><th>Date</th><th className="n">Spend</th><th className="n">Clicks</th><th className="n">Purchases</th><th className="n">Meta revenue</th><th className="n">ROAS</th><th className="n">Store orders</th><th className="n">Store revenue</th></tr></thead>
+            <thead className="sticky top-0 bg-panel"><tr><th>Date</th><th className="n">Spend</th><th className="n">Clicks</th><th className="n">Purchases</th><th className="n">Meta revenue</th><th className="n">ROAS</th><th className="n">Store orders</th><th className="n">Store revenue</th></tr></thead>
             <tbody>
               {[...biz.current].reverse().map((d) => (
                 <tr key={d.day}>

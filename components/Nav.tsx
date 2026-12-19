@@ -27,12 +27,12 @@ export function Nav({ email }: { email: string }) {
         <p className="px-2 mt-2"><span className="pill">@nitisfoundry × Bytedepth</span></p>
         <nav className="mt-8 grid gap-1">
           {LINKS.map(({ href, label, icon: Icon }) => (
-            <Link key={href} href={href} className={`flex items-center gap-3 rounded-full px-4 py-2.5 text-[15px] font-medium transition-all ${active(href) ? "btn-primary !justify-start !min-h-0 !px-4 !py-2.5 !font-semibold" : "text-slate-600 hover:bg-white/80 hover:text-brand hover:shadow-[0_4px_14px_-6px_rgba(47,91,255,0.35)]"}`}>
+            <Link key={href} href={href} className={`flex items-center gap-3 rounded-full px-4 py-2.5 text-[15px] font-medium transition-all ${active(href) ? "btn-primary !justify-start !min-h-0 !px-4 !py-2.5 !font-semibold" : "text-slate-600 hover:bg-white/[0.07] hover:text-white "}`}>
               <Icon size={18} /> {label}
             </Link>
           ))}
         </nav>
-        <div className="mt-auto rounded-[20px] bg-white/60 border border-white/80 p-3">
+        <div className="mt-auto rounded-[20px] bg-white/[0.05] border border-white/10 p-3">
           <div className="text-xs text-slate-500 truncate" title={email}>{email}</div>
           <form action={signOut}>
             <button className="mt-2 flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-brand min-h-9"><LogOut size={16} /> Sign out</button>
@@ -46,7 +46,7 @@ export function Nav({ email }: { email: string }) {
         </div>
         <nav className="flex gap-1 overflow-x-auto px-3 pb-2 [scrollbar-width:none]">
           {LINKS.map(({ href, label }) => (
-            <Link key={href} href={href} className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold ${active(href) ? "btn-primary !min-h-0 !px-4 !py-2" : "text-slate-600 bg-white/60"}`}>{label}</Link>
+            <Link key={href} href={href} className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold ${active(href) ? "btn-primary !min-h-0 !px-4 !py-2" : "text-slate-600 bg-white/[0.06]"}`}>{label}</Link>
           ))}
         </nav>
       </header>

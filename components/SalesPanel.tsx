@@ -38,7 +38,7 @@ export async function SalesPanel({ since, until, cur }: { since: string; until: 
             {[["Meta ads", meta], ["Organic", organic]].map(([label, g]) => {
               const x = g as typeof meta;
               return (
-                <div key={label as string} className="rounded-2xl bg-white/60 border border-white/80 p-4">
+                <div key={label as string} className="rounded-2xl bg-white/[0.05] border border-white/10 p-4">
                   <div className="text-[12px] font-semibold uppercase tracking-[0.07em] text-slate-500">{label as string}</div>
                   <div className="num text-[28px] font-bold mt-1">{money(x?.revenue ?? 0, cur)}</div>
                   <div className="text-xs text-slate-500">{x?.orders ?? 0} paid · {x?.leads ?? 0} leads</div>
@@ -69,7 +69,7 @@ export async function SalesPanel({ since, until, cur }: { since: string; until: 
           {s.toContact.length ? (
             <ul className="grid gap-2 text-sm">
               {s.toContact.map((r) => (
-                <li key={r.key} className="flex items-center justify-between gap-2 rounded-2xl bg-white/60 border border-white/80 px-3 py-2">
+                <li key={r.key} className="flex items-center justify-between gap-2 rounded-2xl bg-white/[0.05] border border-white/10 px-3 py-2">
                   <span className="min-w-0"><b className="block truncate">{r.name || r.status}</b><span className="text-xs text-slate-500">{r.plan || "Audit"} · {r.day.slice(5)}</span></span>
                   <a href={r.whatsapp} target="_blank" rel="noreferrer" className="btn-primary btn-sm shrink-0">WhatsApp</a>
                 </li>

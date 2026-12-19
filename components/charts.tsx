@@ -1,11 +1,11 @@
 "use client";
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, ComposedChart, Line, LineChart, Pie, PieChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
-const BLUE = "#2f5bff";
-const SKY = "#a9c1ff";
-const NAVY = "#0b1f4b";
-const GRID = "rgba(150,170,220,0.25)";
-const TIP = { borderRadius: 16, border: "1px solid rgba(255,255,255,0.9)", background: "rgba(255,255,255,0.85)", backdropFilter: "blur(12px)", boxShadow: "0 12px 30px -12px rgba(29,63,214,0.35)", fontSize: 13 };
+const BLUE = "#5b84ff";
+const SKY = "rgba(91,132,255,0.35)";
+const NAVY = "#e6ecff";
+const GRID = "rgba(255,255,255,0.07)";
+const TIP = { borderRadius: 16, border: "1px solid rgba(255,255,255,0.12)", background: "rgba(10,16,40,0.92)", color: "#f2f5ff", backdropFilter: "blur(12px)", boxShadow: "0 16px 40px -12px rgba(0,0,0,0.7)", fontSize: 13 };
 const short = (d: string) => d.slice(5).replace("-", "/");
 const fmtK = (v: number) => (Math.abs(v) >= 1e5 ? (v / 1e5).toFixed(1) + "L" : Math.abs(v) >= 1e3 ? (v / 1e3).toFixed(0) + "k" : String(Math.round(v)));
 
@@ -25,8 +25,8 @@ export function RevenueSpend({ data, cur, hasStore }: { data: Row[]; cur: string
           </linearGradient>
         </defs>
         <CartesianGrid stroke={GRID} vertical={false} />
-        <XAxis dataKey="day" tickFormatter={short} tick={{ fontSize: 12, fill: "#64748b" }} axisLine={false} tickLine={false} minTickGap={24} />
-        <YAxis tickFormatter={fmtK} tick={{ fontSize: 12, fill: "#64748b" }} axisLine={false} tickLine={false} width={44} />
+        <XAxis dataKey="day" tickFormatter={short} tick={{ fontSize: 12, fill: "#8e9bc2" }} axisLine={false} tickLine={false} minTickGap={24} />
+        <YAxis tickFormatter={fmtK} tick={{ fontSize: 12, fill: "#8e9bc2" }} axisLine={false} tickLine={false} width={44} />
         <Tooltip formatter={(v, name) => [cur + Number(v).toLocaleString("en-IN", { maximumFractionDigits: 0 }), String(name)]} labelFormatter={(l) => String(l)} contentStyle={TIP} />
         {hasStore && <Area type="monotone" dataKey="storeRevenue" name="Store revenue" stroke={NAVY} strokeWidth={2} fill="none"  isAnimationActive={false}/>}
         <Area type="monotone" dataKey="metaRevenue" name="Meta revenue" stroke={BLUE} strokeWidth={2.5} fill="url(#rev)"  isAnimationActive={false}/>
@@ -42,10 +42,10 @@ export function RoasTrend({ data, breakEven }: { data: Row[]; breakEven: number 
     <ResponsiveContainer width="100%" height={220}>
       <LineChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
         <CartesianGrid stroke={GRID} vertical={false} />
-        <XAxis dataKey="day" tickFormatter={short} tick={{ fontSize: 12, fill: "#64748b" }} axisLine={false} tickLine={false} minTickGap={24} />
-        <YAxis tick={{ fontSize: 12, fill: "#64748b" }} axisLine={false} tickLine={false} width={32} />
+        <XAxis dataKey="day" tickFormatter={short} tick={{ fontSize: 12, fill: "#8e9bc2" }} axisLine={false} tickLine={false} minTickGap={24} />
+        <YAxis tick={{ fontSize: 12, fill: "#8e9bc2" }} axisLine={false} tickLine={false} width={32} />
         <Tooltip formatter={(v) => [Number(v).toFixed(2) + "×", "ROAS"]} contentStyle={TIP} />
-        {breakEven > 0 && <ReferenceLine y={breakEven} stroke="#e11d48" strokeDasharray="4 4" label={{ value: `break-even ${breakEven.toFixed(2)}×`, fill: "#e11d48", fontSize: 11, position: "insideTopRight" }} />}
+        {breakEven > 0 && <ReferenceLine y={breakEven} stroke="#fb7185" strokeDasharray="4 4" label={{ value: `break-even ${breakEven.toFixed(2)}×`, fill: "#fb7185", fontSize: 11, position: "insideTopRight" }} />}
         <Line type="monotone" dataKey="roas" stroke={BLUE} strokeWidth={2.5} dot={false}  isAnimationActive={false}/>
       </LineChart>
     </ResponsiveContainer>
@@ -72,7 +72,7 @@ export function Donut({ value, label }: { value: number; label: string }) {
         <PieChart>
           <Pie data={[{ v }, { v: 100 - v }]} dataKey="v" innerRadius="70%" outerRadius="100%" startAngle={90} endAngle={-270} stroke="none" isAnimationActive={false}>
             <Cell fill={BLUE} />
-            <Cell fill="rgba(47,91,255,0.1)" />
+            <Cell fill="rgba(255,255,255,0.08)" />
           </Pie>
         </PieChart>
       </ResponsiveContainer>
@@ -108,8 +108,8 @@ export function Columns({ data, k, color = BLUE }: { data: Row[]; k: string; col
     <ResponsiveContainer width="100%" height={200}>
       <BarChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
         <CartesianGrid stroke={GRID} vertical={false} />
-        <XAxis dataKey="name" tick={{ fontSize: 12, fill: "#64748b" }} axisLine={false} tickLine={false} />
-        <YAxis tickFormatter={fmtK} tick={{ fontSize: 12, fill: "#64748b" }} axisLine={false} tickLine={false} width={40} />
+        <XAxis dataKey="name" tick={{ fontSize: 12, fill: "#8e9bc2" }} axisLine={false} tickLine={false} />
+        <YAxis tickFormatter={fmtK} tick={{ fontSize: 12, fill: "#8e9bc2" }} axisLine={false} tickLine={false} width={40} />
         <Tooltip contentStyle={TIP} />
         <Bar dataKey={k} fill={color} radius={[6, 6, 0, 0]} maxBarSize={36}  isAnimationActive={false}/>
       </BarChart>
@@ -122,9 +122,9 @@ export function ReachFollowers({ data }: { data: Row[] }) {
     <ResponsiveContainer width="100%" height={240}>
       <ComposedChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
         <CartesianGrid stroke={GRID} vertical={false} />
-        <XAxis dataKey="day" tickFormatter={short} tick={{ fontSize: 12, fill: "#64748b" }} axisLine={false} tickLine={false} minTickGap={24} />
-        <YAxis yAxisId="l" tickFormatter={fmtK} tick={{ fontSize: 12, fill: "#64748b" }} axisLine={false} tickLine={false} width={40} />
-        <YAxis yAxisId="r" orientation="right" tick={{ fontSize: 12, fill: "#64748b" }} axisLine={false} tickLine={false} width={32} />
+        <XAxis dataKey="day" tickFormatter={short} tick={{ fontSize: 12, fill: "#8e9bc2" }} axisLine={false} tickLine={false} minTickGap={24} />
+        <YAxis yAxisId="l" tickFormatter={fmtK} tick={{ fontSize: 12, fill: "#8e9bc2" }} axisLine={false} tickLine={false} width={40} />
+        <YAxis yAxisId="r" orientation="right" tick={{ fontSize: 12, fill: "#8e9bc2" }} axisLine={false} tickLine={false} width={32} />
         <Tooltip contentStyle={TIP} />
         <Bar yAxisId="l" dataKey="reach" name="Reach" fill={SKY} radius={[4, 4, 0, 0]} maxBarSize={14}  isAnimationActive={false}/>
         <Line yAxisId="r" type="monotone" dataKey="followers" name="New followers" stroke={BLUE} strokeWidth={2.5} dot={false}  isAnimationActive={false}/>

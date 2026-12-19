@@ -101,7 +101,7 @@ export function InsightsPanel({ initial, at, range }: { initial: Insight | null;
               <h3 className="font-bold mb-3">Videos that would also work as ads</h3>
               <div className="grid gap-2.5">
                 {data.content.map((c) => (
-                  <a key={c.title} href={`/studio?idea=${encodeURIComponent(c.title + " — " + c.hook)}`} className="block rounded-2xl bg-white/60 border border-white/80 p-3 hover:ring-2 hover:ring-brand/30">
+                  <a key={c.title} href={`/studio?idea=${encodeURIComponent(c.title + " — " + c.hook)}`} className="block rounded-2xl bg-white/[0.05] border border-white/10 p-3 hover:ring-2 hover:ring-brand/30">
                     <div className="font-semibold">{c.title}</div>
                     <div className="text-sm text-brand">“{c.hook}”</div>
                     <div className="text-xs text-slate-500 mt-1">{c.reason}</div>

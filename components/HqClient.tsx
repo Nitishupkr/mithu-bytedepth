@@ -32,8 +32,8 @@ export function UnitEconomics({ initial, cur }: { initial?: UE; cur: string }) {
         <h2 className="font-bold mb-4">What each order leaves you</h2>
         <div className="grid grid-cols-3 gap-3 mb-5">
           <div className={`rounded-2xl p-4 ${e.profit >= 0 ? "bg-brand" : "bg-rose-600"} text-white`}><div className="text-xs font-semibold opacity-80">Profit per order</div><div className="num text-[26px] font-bold">{money(e.profit, cur)}</div><div className="text-xs opacity-80">{e.margin.toFixed(0)}% of order</div></div>
-          <div className="rounded-2xl bg-white/60 border border-white/80 p-4"><div className="text-xs font-semibold text-slate-500">Break-even CPA</div><div className="num text-[26px] font-bold">{money(e.breakEvenCpa, cur)}</div><div className="text-xs text-slate-500">max ad cost per order</div></div>
-          <div className="rounded-2xl bg-white/60 border border-white/80 p-4"><div className="text-xs font-semibold text-slate-500">Break-even ROAS</div><div className="num text-[26px] font-bold">{e.breakEvenRoas ? e.breakEvenRoas.toFixed(2) + "×" : "—"}</div><div className="text-xs text-slate-500">below this, ads lose money</div></div>
+          <div className="rounded-2xl bg-white/[0.05] border border-white/10 p-4"><div className="text-xs font-semibold text-slate-500">Break-even CPA</div><div className="num text-[26px] font-bold">{money(e.breakEvenCpa, cur)}</div><div className="text-xs text-slate-500">max ad cost per order</div></div>
+          <div className="rounded-2xl bg-white/[0.05] border border-white/10 p-4"><div className="text-xs font-semibold text-slate-500">Break-even ROAS</div><div className="num text-[26px] font-bold">{e.breakEvenRoas ? e.breakEvenRoas.toFixed(2) + "×" : "—"}</div><div className="text-xs text-slate-500">below this, ads lose money</div></div>
         </div>
         <div className="grid gap-2.5">
           {rows.map(([l, v]) => (
@@ -88,7 +88,7 @@ export function WeekPlanner() {
           <p className="text-blue-100 text-sm mt-1">Mithu reads your sales, ads, Instagram and content board, then sets the week's focus, tasks and a batch shoot plan.</p>
         </div>
         <button
-          className="btn bg-white text-brand hover:bg-sky"
+          className="btn bg-panel text-[#1d3fd6] hover:bg-blue-50"
           disabled={busy}
           onClick={async () => {
             setBusy(true); setErr("");
@@ -110,7 +110,7 @@ export function WeekPlanner() {
             <p className="text-blue-100 mt-2">{r.insight}</p>
             <div className="mt-4 rounded-2xl bg-white/10 p-4 text-sm"><b>Shoot day:</b> {r.shootDay}</div>
           </div>
-          <div className="rounded-2xl bg-white text-ink p-4">
+          <div className="rounded-2xl bg-panel text-ink p-4">
             <ol className="list-decimal pl-5 grid gap-1.5 text-sm">{r.tasks.map((t) => <li key={t}>{t}</li>)}</ol>
             <button className="btn-primary btn-sm mt-4" disabled={added} onClick={async () => { await addTasks(r.tasks); setAdded(true); }}>{added ? "Added ✓" : "Add these to my tasks"}</button>
           </div>

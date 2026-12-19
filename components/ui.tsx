@@ -4,7 +4,7 @@ export function PageHead({ title, sub, children }: { title: string; sub?: string
   return (
     <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
       <div className="min-w-0">
-        <h1 className="text-[32px] md:text-[44px] font-bold leading-[1.02] text-ink bg-gradient-to-br from-ink via-navy to-brand bg-clip-text text-transparent pb-1">{title}</h1>
+        <h1 className="text-[32px] md:text-[44px] font-bold leading-[1.02] text-ink bg-gradient-to-br from-white via-[#dbe4ff] to-[#8eabff] bg-clip-text text-transparent pb-1">{title}</h1>
         {sub && <p className="mt-1.5 text-slate-500 max-w-[70ch]">{sub}</p>}
       </div>
       {children && <div className="flex flex-wrap gap-2 items-center">{children}</div>}
@@ -53,7 +53,7 @@ export function Kpi({ label, value, delta, invert, hint, children, tone = "white
 
 export function Empty({ title, children }: { title: string; children?: ReactNode }) {
   return (
-    <div className="rounded-[24px] border border-dashed border-brand/30 bg-white/40 backdrop-blur p-8 text-center text-slate-500">
+    <div className="rounded-[24px] border border-dashed border-brand/30 bg-white/[0.04] backdrop-blur p-8 text-center text-slate-500">
       <h3 className="font-bold text-ink text-base">{title}</h3>
       {children && <div className="mt-1.5 text-sm max-w-prose mx-auto">{children}</div>}
     </div>

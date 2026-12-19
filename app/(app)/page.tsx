@@ -110,8 +110,8 @@ export default async function Overview({ searchParams }: { searchParams: Promise
         <Card title="Share of sales from Meta" sub="Meta-attributed revenue ÷ total store revenue">
           <Donut value={t.metaShare} label={hasStore ? "of store revenue" : "needs store sales"} />
           <div className="grid grid-cols-2 gap-3 mt-4 text-sm">
-            <div className="rounded-2xl bg-white/60 border border-white/80 p-3"><div className="text-xs text-slate-500">Meta revenue</div><b>{money(t.metaRevenue, cur)}</b></div>
-            <div className="rounded-2xl bg-white/60 border border-white/80 p-3"><div className="text-xs text-slate-500">Other channels</div><b>{hasStore ? money(Math.max(0, t.storeRevenue - t.metaRevenue), cur) : "—"}</b></div>
+            <div className="rounded-2xl bg-white/[0.05] border border-white/10 p-3"><div className="text-xs text-slate-500">Meta revenue</div><b>{money(t.metaRevenue, cur)}</b></div>
+            <div className="rounded-2xl bg-white/[0.05] border border-white/10 p-3"><div className="text-xs text-slate-500">Other channels</div><b>{hasStore ? money(Math.max(0, t.storeRevenue - t.metaRevenue), cur) : "—"}</b></div>
           </div>
         </Card>
       </div>
@@ -170,7 +170,7 @@ export default async function Overview({ searchParams }: { searchParams: Promise
         <Card title="Content pipeline" right={<Link href="/board" className="text-sm font-semibold text-brand">Board →</Link>}>
           <div className="grid grid-cols-5 gap-1.5 text-center">
             {stageCounts.map(({ s, n }) => (
-              <div key={s} className="rounded-2xl bg-white/60 border border-white/80 py-3">
+              <div key={s} className="rounded-2xl bg-white/[0.05] border border-white/10 py-3">
                 <div className="num text-2xl font-bold text-brand">{n}</div>
                 <div className="text-[11px] text-slate-500">{s}</div>
               </div>

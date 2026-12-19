@@ -37,7 +37,7 @@ export function Board({ ideas: initial }: { ideas: Idea[] }) {
               key={st}
               onDragOver={(e) => e.preventDefault()}
               onDrop={() => { if (drag) move(drag, st); setDrag(null); }}
-              className={`rounded-2xl border border-line p-3 min-h-[320px] ${st === "Posted" ? "bg-sky/60" : "bg-white"}`}
+              className={`rounded-2xl border border-line p-3 min-h-[320px] ${st === "Posted" ? "bg-sky/60" : "bg-panel"}`}
             >
               <div className="flex justify-between items-center mb-3 px-1"><h2 className="font-bold">{st}</h2><span className="pill">{items.length}</span></div>
               <div className="grid gap-2">
@@ -47,7 +47,7 @@ export function Board({ ideas: initial }: { ideas: Idea[] }) {
                     draggable
                     onDragStart={() => setDrag(i.id)}
                     onClick={() => setOpen(i)}
-                    className="text-left rounded-xl border border-line bg-white p-3 hover:border-brand shadow-[0_1px_2px_rgba(11,31,75,0.05)]"
+                    className="text-left rounded-xl border border-line bg-panel p-3 hover:border-brand "
                   >
                     <div className="font-semibold text-sm">{i.title}</div>
                     <div className="flex flex-wrap gap-1 mt-2"><span className="pill">{i.pillar}</span>{i.planned_date && <span className="pill !bg-brand !text-white">{i.planned_date.slice(5)}</span>}{i.plan && <span className="pill">script ✓</span>}</div>
@@ -79,7 +79,7 @@ export function Board({ ideas: initial }: { ideas: Idea[] }) {
 
       {open && (
         <div className="fixed inset-0 z-50 bg-navy/50 grid place-items-center p-4" onClick={() => setOpen(null)}>
-          <div className="bg-white rounded-3xl w-full max-w-4xl max-h-[88vh] overflow-auto p-6" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
+          <div className="bg-panel rounded-3xl w-full max-w-4xl max-h-[88vh] overflow-auto p-6" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
             <form
               onSubmit={async (e) => {
                 e.preventDefault();
