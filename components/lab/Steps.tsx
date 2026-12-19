@@ -1,9 +1,10 @@
 "use client";
 import { useRef, useState } from "react";
-import { Sparkles, Search, ExternalLink, Plus, Trash2, Wand2, Camera, Film, Upload, Music2, CheckCircle2, Loader2, Clapperboard, ArrowRight } from "lucide-react";
+import { Check, Sparkles, Search, ExternalLink, Plus, Trash2, Wand2, Camera, Film, Upload, Music2, CheckCircle2, Loader2, Clapperboard, ArrowRight } from "lucide-react";
 import type { Clip, Project, Script, Shot } from "./types";
 import { research, writeScript, planShots, analyseClip, analyseReference } from "./ai";
 import { putFile, removeFile } from "./files";
+import { researchPrompt, shotsPrompt, parseResearchScript, parseShots, openInClaude } from "./handoff";
 
 export type StepProps = {
   p: Project;
@@ -13,6 +14,7 @@ export type StepProps = {
   setFiles: (fn: (m: Map<string, Blob>) => Map<string, Blob>) => void;
   next: () => void;
   projectKey: string;
+  gemini: boolean;
 };
 
 const LENGTHS = ["15 sec", "30 sec", "45 sec", "60 sec", "90 sec"];
@@ -39,8 +41,40 @@ export const Tile = ({ children, className = "" }: { children: React.ReactNode; 
 
 const Spin = () => <Loader2 size={16} className="animate-spin" />;
 
+/** Run a prompt in the creator's own Claude (with web search), then paste the answer back. */
+export function ClaudeHandoff({ title, prompt, onImport, disabled, note }: { title: string; prompt: () => string; onImport: (text: string) => void; disabled?: boolean; note?: string }) {
+  const [text, setText] = useState("");
+  const [opened, setOpened] = useState(false);
+  const [err, setErr] = useState("");
+  const [copied, setCopied] = useState(false);
+  return (
+    <div className="grid gap-3">
+      <div className="flex items-start gap-3">
+        <span className="num size-7 shrink-0 rounded-full glass-deep grid place-items-center text-xs">1</span>
+        <div className="min-w-0 flex-1">
+          <div className="font-semibold text-[15px]">{title}</div>
+          <p className="text-xs text-slate-500 mt-0.5">{note ?? "Opens claude.ai with the prompt ready. Turn on web search there, then send it."}</p>
+          <div className="flex flex-wrap gap-2 mt-2">
+            <button type="button" className="btn-primary btn-sm" disabled={disabled} onClick={() => { openInClaude(prompt()); setOpened(true); }}><ExternalLink size={14} /> Open in Claude</button>
+            <button type="button" className="btn-ghost btn-sm" disabled={disabled} onClick={() => { void navigator.clipboard.writeText(prompt()); setCopied(true); setTimeout(() => setCopied(false), 1500); }}>{copied ? "Copied" : "Copy prompt"}</button>
+          </div>
+        </div>
+      </div>
+      <div className={`flex items-start gap-3 transition-opacity ${opened || text ? "" : "opacity-70"}`}>
+        <span className="num size-7 shrink-0 rounded-full glass-deep grid place-items-center text-xs">2</span>
+        <div className="min-w-0 flex-1">
+          <div className="font-semibold text-[15px]">Paste Claude's whole answer</div>
+          <textarea aria-label="Claude's answer" className="field mt-2 !min-h-[96px] text-sm" value={text} onChange={(e) => setText(e.target.value)} placeholder="Paste everything, including the ```json block at the end" />
+          <button type="button" className="btn-primary btn-sm mt-2" disabled={!text.trim()} onClick={() => { setErr(""); try { onImport(text); setText(""); } catch (e) { setErr((e as Error).message); } }}><Check size={14} /> Bring it into Mithu</button>
+          <Err msg={err} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
 /* ---------------- 1. idea + research ---------------- */
-export function IdeaStep({ p, set, brand, next }: StepProps) {
+export function IdeaStep({ p, set, brand, next, gemini }: StepProps) {
   const { busy, err, run } = useRun();
   const r = p.research;
   return (
@@ -60,9 +94,17 @@ export function IdeaStep({ p, set, brand, next }: StepProps) {
             <button type="button" key={l} onClick={() => set((x) => ({ ...x, length: l }))} className={`rounded-full px-4 min-h-10 text-sm font-semibold transition-all ${p.length === l ? "btn-primary !min-h-10 !px-4" : "glass text-slate-600 hover:text-brand"}`}>{l}</button>
           ))}
         </div>
-        <div className="grid gap-2 mt-6">
-          <button className="btn-primary" disabled={!!busy || !p.idea.trim()}>{busy ? <><Spin /> Researching Meta ads and reels…</> : <><Search size={16} /> Research this idea</>}</button>
-          <button type="button" className="btn-ghost" disabled={!!busy || !p.idea.trim()} onClick={() => next()}>Skip to the script <ArrowRight size={16} /></button>
+        <div className="mt-6 rounded-[22px] bg-white/[0.05] border border-white/10 p-4">
+          <ClaudeHandoff
+            title="Research + script in your Claude"
+            disabled={!p.idea.trim()}
+            prompt={() => researchPrompt(brand, p)}
+            onImport={(text) => { const r = parseResearchScript(text); set((x) => ({ ...x, research: r.research ?? x.research, script: r.script ?? x.script, shots: r.script ? undefined : x.shots })); }}
+          />
+        </div>
+        <div className="flex flex-wrap gap-2 mt-4">
+          {gemini && <button className="btn-ghost btn-sm" disabled={!!busy || !p.idea.trim()}>{busy ? <><Spin /> Researching…</> : <><Search size={14} /> Research with Gemini</>}</button>}
+          <button type="button" className="btn-ghost btn-sm" disabled={!!busy || !p.idea.trim()} onClick={() => next()}>Skip to the script <ArrowRight size={14} /></button>
         </div>
         <Err msg={err} />
       </form>
@@ -73,14 +115,14 @@ export function IdeaStep({ p, set, brand, next }: StepProps) {
             <div>
               <div className="mx-auto size-14 rounded-2xl glass-deep grid place-items-center"><Sparkles size={24} /></div>
               <h3 className="text-xl font-semibold mt-4">Research comes first</h3>
-              <p className="text-sm text-slate-500 mt-1.5 max-w-[46ch] mx-auto">Mithu looks at what's working in Meta ads, Reels, Shorts and TikTok for your topic: angles, hook patterns, and what to avoid.</p>
+              <p className="text-sm text-slate-500 mt-1.5 max-w-[46ch] mx-auto">Open the prompt in your Claude. It searches what's working in Meta ads, Reels, Shorts and TikTok for your topic, then writes the script. Paste the answer back and it all lands here, ready to edit.</p>
             </div>
           </div>
         ) : (
           <div className="grid gap-4">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <h2 className="text-[20px] font-semibold">What's working right now</h2>
-              <span className={`pill ${r.grounded ? "" : "!text-amber-700"}`}>{r.grounded ? "Live Google search" : "From Gemini's knowledge"}</span>
+              <span className={`pill ${r.grounded ? "" : "!text-amber-700"}`}>{r.grounded ? "Researched on the web" : "From Gemini's knowledge"}</span>
             </div>
             <p className="text-[15px] text-slate-700">{r.summary}</p>
             <div className="grid gap-3 md:grid-cols-2">
@@ -114,7 +156,7 @@ export function IdeaStep({ p, set, brand, next }: StepProps) {
                 <div className="mt-3 text-xs text-slate-500">Sources: {r.sources.map((s, i) => <a key={i} className="underline hover:text-brand mr-2" target="_blank" rel="noreferrer" href={s.url}>{s.title}</a>)}</div>
               )}
             </Tile>
-            <button className="btn-primary justify-self-start" onClick={next}>Write the script <ArrowRight size={16} /></button>
+            <button className="btn-primary justify-self-start" onClick={next}>{p.script ? "Edit the script" : "Write the script"} <ArrowRight size={16} /></button>
           </div>
         )}
       </div>
@@ -123,7 +165,7 @@ export function IdeaStep({ p, set, brand, next }: StepProps) {
 }
 
 /* ---------------- 2. script ---------------- */
-export function ScriptStep({ p, set, brand, next }: StepProps) {
+export function ScriptStep({ p, set, brand, next, gemini }: StepProps) {
   const { busy, err, run } = useRun();
   const s = p.script;
   const edit = (fn: (s: Script) => Script) => set((x) => (x.script ? { ...x, script: fn(x.script) } : x));
@@ -133,8 +175,12 @@ export function ScriptStep({ p, set, brand, next }: StepProps) {
       <div className="card p-8 text-center">
         <div className="mx-auto size-14 rounded-2xl glass-deep grid place-items-center"><Wand2 size={24} /></div>
         <h2 className="text-2xl font-semibold mt-4">Turn the idea into a script</h2>
-        <p className="text-slate-500 mt-1.5 max-w-[52ch] mx-auto">{p.research ? "Built on the research: three hooks, timed beats with on-screen text, a CTA and the caption." : "Tip: research first for sharper hooks. Or go straight to a script."}</p>
-        <button className="btn-primary mt-5" disabled={!!busy || !p.idea.trim()} onClick={gen}>{busy ? <><Spin /> Writing…</> : <><Sparkles size={16} /> Write my script</>}</button>
+        <p className="text-slate-500 mt-1.5 max-w-[52ch] mx-auto">Three hooks, timed beats with on-screen text, a CTA and the caption, researched in your Claude.</p>
+        <div className="text-left max-w-xl mx-auto mt-6 rounded-[22px] bg-white/[0.05] border border-white/10 p-4">
+          <ClaudeHandoff title="Research + script in your Claude" disabled={!p.idea.trim()} prompt={() => researchPrompt(brand, p)} onImport={(text) => { const r = parseResearchScript(text); if (!r.script) throw new Error("No script found in what you pasted."); set((x) => ({ ...x, research: r.research ?? x.research, script: r.script, shots: undefined })); }} />
+        </div>
+        {!p.idea.trim() && <p className="text-sm text-slate-500 mt-3">Add your idea in step 1 first.</p>}
+        {gemini && <button className="btn-ghost btn-sm mt-4" disabled={!!busy || !p.idea.trim()} onClick={gen}>{busy ? <><Spin /> Writing…</> : <><Sparkles size={14} /> Or write it with Gemini</>}</button>}
         <Err msg={err} />
       </div>
     );
@@ -143,7 +189,7 @@ export function ScriptStep({ p, set, brand, next }: StepProps) {
       <div className="card p-5 md:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
           <h2 className="text-[20px] font-semibold">Pick your hook</h2>
-          <button className="btn-ghost btn-sm" disabled={!!busy} onClick={gen}>{busy ? <Spin /> : <Sparkles size={14} />} Rewrite all</button>
+          {gemini && <button className="btn-ghost btn-sm" disabled={!!busy} onClick={gen}>{busy ? <Spin /> : <Sparkles size={14} />} Rewrite with Gemini</button>}
         </div>
         <div className="grid gap-2 md:grid-cols-3">
           {s.hooks.map((h, i) => (
@@ -203,7 +249,7 @@ function FrameSketch({ framing }: { framing: string }) {
   );
 }
 
-export function ShotsStep({ p, set, brand, next }: StepProps) {
+export function ShotsStep({ p, set, brand, next, gemini }: StepProps) {
   const { busy, err, run } = useRun();
   const gen = () => run("shots", async () => { const shots = await planShots(brand, p); set((x) => ({ ...x, shots })); });
   const shots = p.shots;
@@ -214,7 +260,10 @@ export function ShotsStep({ p, set, brand, next }: StepProps) {
         <div className="mx-auto size-14 rounded-2xl glass-deep grid place-items-center"><Camera size={24} /></div>
         <h2 className="text-2xl font-semibold mt-4">Shots and angles</h2>
         <p className="text-slate-500 mt-1.5 max-w-[52ch] mx-auto">A numbered shot list from your final script: framing, angle, movement, where to put the phone, and B-roll that makes it look premium.</p>
-        <button className="btn-primary mt-5" disabled={!!busy || !p.script} onClick={gen}>{busy ? <><Spin /> Planning shots…</> : <><Clapperboard size={16} /> Plan my shots</>}</button>
+        <div className="text-left max-w-xl mx-auto mt-6 rounded-[22px] bg-white/[0.05] border border-white/10 p-4">
+          <ClaudeHandoff title="Shot list in your Claude" note="Uses your edited script. Opens claude.ai with the prompt ready." disabled={!p.script} prompt={() => shotsPrompt(brand, p)} onImport={(text) => { const shots = parseShots(text); set((x) => ({ ...x, shots })); }} />
+        </div>
+        {gemini && <button className="btn-ghost btn-sm mt-4" disabled={!!busy || !p.script} onClick={gen}>{busy ? <><Spin /> Planning shots…</> : <><Clapperboard size={14} /> Or plan them with Gemini</>}</button>}
         {!p.script && <p className="text-sm text-slate-500 mt-3">Write the script first.</p>}
         <Err msg={err} />
       </div>
@@ -229,8 +278,9 @@ export function ShotsStep({ p, set, brand, next }: StepProps) {
             <p className="text-sm text-slate-500">Tick shots off as you film. {done}/{shots.length} done · about {Math.round(shots.reduce((a, s) => a + (s.seconds || 0), 0))}s of footage</p>
           </div>
           <div className="flex gap-2">
-            <button className="btn-ghost btn-sm" disabled={!!busy} onClick={gen}>{busy ? <Spin /> : <Sparkles size={14} />} Redo shots</button>
-            <button className="btn-primary btn-sm" onClick={next}>I've shot it: add footage <ArrowRight size={14} /></button>
+            {gemini && <button className="btn-ghost btn-sm" disabled={!!busy} onClick={gen}>{busy ? <Spin /> : <Sparkles size={14} />} Redo with Gemini</button>}
+            <button className="btn-ghost btn-sm" onClick={() => set((x) => ({ ...x, shots: undefined }))}>Redo in Claude</button>
+            <button className="btn-primary btn-sm" onClick={next}>I've shot it <ArrowRight size={14} /></button>
           </div>
         </div>
         <div className="h-2 rounded-full bg-white/10 mt-4 overflow-hidden"><div className="h-full bg-gradient-to-r from-brand to-sky-400 transition-all" style={{ width: `${(done / Math.max(1, shots.length)) * 100}%` }} /></div>
@@ -263,7 +313,7 @@ export function ShotsStep({ p, set, brand, next }: StepProps) {
 const fmtSize = (b: number) => (b > 1e9 ? `${(b / 1e9).toFixed(1)} GB` : b > 1e6 ? `${Math.round(b / 1e6)} MB` : `${Math.max(1, Math.round(b / 1e3))} KB`);
 const newId = () => "c" + Math.random().toString(36).slice(2, 10);
 
-export function FootageStep({ p, set, brand, files, setFiles, next, projectKey }: StepProps) {
+export function FootageStep({ p, set, brand, files, setFiles, next, projectKey, gemini }: StepProps) {
   const { err, run, setErr } = useRun();
   const [status, setStatus] = useState<Record<string, string>>({});
   const musicInput = useRef<HTMLInputElement>(null);
@@ -347,6 +397,12 @@ export function FootageStep({ p, set, brand, files, setFiles, next, projectKey }
 
   return (
     <div className="grid gap-5">
+      {!gemini && (
+        <div className="card p-5 flex flex-wrap items-center justify-between gap-3">
+          <p className="text-sm text-slate-600 max-w-[70ch]"><b className="text-ink">Editing in your other Claude?</b> Skip this step. Footage analysis and automatic editing here need an optional free Gemini key.</p>
+          <button className="btn-primary btn-sm" onClick={next}>Go to edit &amp; post <ArrowRight size={14} /></button>
+        </div>
+      )}
       <div className="grid gap-5 lg:grid-cols-2">
         <Zone kind="footage" title="Your raw footage" sub="Every take you shot. Gemini watches each clip, transcribes it and finds the best moments." icon={<Film size={20} />} />
         <Zone kind="reference" title="Reference reels" sub="1-3 reels whose editing you love. Mithu copies their pace, captions, zooms and look." icon={<Sparkles size={20} />} />
@@ -362,7 +418,7 @@ export function FootageStep({ p, set, brand, files, setFiles, next, projectKey }
         </div>
       </div>
       <div className="flex flex-wrap gap-2">
-        {pending.length > 0 && <button className="btn-primary" disabled={anyBusy} onClick={() => { setErr(""); analyseAll(); }}>{anyBusy ? <><Spin /> Analysing…</> : <><Wand2 size={16} /> Analyse {pending.length} video{pending.length > 1 ? "s" : ""}</>}</button>}
+        {pending.length > 0 && gemini && <button className="btn-primary" disabled={anyBusy} onClick={() => { setErr(""); analyseAll(); }}>{anyBusy ? <><Spin /> Analysing…</> : <><Wand2 size={16} /> Analyse {pending.length} video{pending.length > 1 ? "s" : ""}</>}</button>}
         <button className={ready && !pending.length ? "btn-primary" : "btn-ghost"} disabled={!ready || anyBusy} onClick={next}>Edit my video <ArrowRight size={16} /></button>
       </div>
       <Err msg={err} />
