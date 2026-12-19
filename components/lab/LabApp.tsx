@@ -12,8 +12,8 @@ const STEPS: { id: Stage; label: string; icon: typeof Lightbulb }[] = [
   { id: "idea", label: "Idea & research", icon: Lightbulb },
   { id: "script", label: "Script", icon: PenLine },
   { id: "shots", label: "Shots & angles", icon: Camera },
-  { id: "footage", label: "Footage", icon: Film },
-  { id: "edit", label: "Edit & export", icon: Scissors },
+  { id: "footage", label: "Footage (optional)", icon: Film },
+  { id: "edit", label: "Edit & post", icon: Scissors },
 ];
 
 const doneFor = (p: Project): Record<Stage, boolean> => ({
@@ -21,7 +21,7 @@ const doneFor = (p: Project): Record<Stage, boolean> => ({
   script: !!p.script,
   shots: !!p.shots,
   footage: p.clips.some((c) => c.analysis),
-  edit: !!p.plan,
+  edit: !!p.plan || !!p.posted,
 });
 
 const titleOf = (p: Project) => (p.idea.trim() || "Untitled video").slice(0, 70);
@@ -40,7 +40,7 @@ export function LabApp({ brand }: { brand: string }) {
   const localKey = useRef("new-" + Math.random().toString(36).slice(2, 8));
 
   useEffect(() => {
-    getConfig().then((c) => { setCfg(c); if (!c) setKeyOpen(true); });
+    getConfig().then(setCfg);
     listVideoProjects().then(setRows).catch((e) => { setSaveState("error"); setSaveErr((e as Error).message); });
   }, []);
 
@@ -102,7 +102,7 @@ export function LabApp({ brand }: { brand: string }) {
     setP(data);
     setId(row?.id);
     const d = doneFor(data);
-    setStage(d.edit ? "edit" : d.footage ? "edit" : d.shots ? "footage" : d.script ? "script" : "idea");
+    setStage(d.edit || d.footage || d.shots ? "edit" : d.script ? "shots" : "idea");
     setSaveState("idle");
   }
 
@@ -117,8 +117,8 @@ export function LabApp({ brand }: { brand: string }) {
 
   const done = doneFor(p);
   const idx = STEPS.findIndex((s) => s.id === stage);
-  const next = () => setStage(STEPS[Math.min(STEPS.length - 1, idx + 1)].id);
-  const props: StepProps = { p, set, brand, files, setFiles, next, projectKey: id ?? localKey.current };
+  const next = () => setStage(stage === "shots" && !cfg ? "edit" : STEPS[Math.min(STEPS.length - 1, idx + 1)].id);
+  const props: StepProps = { p, set, brand, files, setFiles, next, projectKey: id ?? localKey.current, gemini: !!cfg };
 
   return (
     <div className="grid gap-5">
@@ -128,13 +128,13 @@ export function LabApp({ brand }: { brand: string }) {
         <div className="absolute right-24 -bottom-28 size-64 rounded-full bg-sky-300/30 blur-3xl" aria-hidden />
         <div className="relative flex flex-wrap items-end justify-between gap-4">
           <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 border border-white/25 px-3 py-1 text-xs font-semibold tracking-wide">MITHU VIDEO LAB · FREE WITH GEMINI</span>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 border border-white/25 px-3 py-1 text-xs font-semibold tracking-wide">MITHU VIDEO LAB · RUNS ON YOUR CLAUDE PLAN</span>
             <h1 className="text-[38px] md:text-[56px] font-extrabold leading-[0.95] mt-3">Idea in.<br />Edited reel out.</h1>
-            <p className="text-white/80 mt-3 max-w-[56ch]">Research, script, shot list, then Mithu edits your footage in the style of the reels you love. Preview it, ask for changes, download it.</p>
+            <p className="text-white/80 mt-3 max-w-[56ch]">Your Claude researches what's winning in Meta ads and reels and writes the script. You edit it here, get the shot list, then take the edit brief to the Claude you edit with.</p>
           </div>
           <div className="flex flex-wrap gap-2">
             <button onClick={() => setKeyOpen((v) => !v)} className="inline-flex items-center gap-2 rounded-full bg-white/15 hover:bg-white/25 border border-white/30 px-4 min-h-11 text-sm font-semibold transition">
-              <KeyRound size={16} /> {cfg ? `Gemini connected${cfg.source === "server" ? "" : " (this device)"}` : cfg === null ? "Connect Gemini" : "Checking…"}
+              <KeyRound size={16} /> {cfg ? "AI edit on (Gemini)" : "AI edit (optional)"}
             </button>
             <button onClick={() => open()} className="inline-flex items-center gap-2 rounded-full bg-white text-brand px-5 min-h-11 text-sm font-bold shadow-lg hover:scale-[1.02] transition"><Plus size={16} /> New video</button>
           </div>
@@ -187,7 +187,8 @@ function KeyPanel({ cfg, onSaved }: { cfg: GeminiConfig | null; onSaved: () => v
   return (
     <div className="card p-5 md:p-6 grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
       <div>
-        <h2 className="text-[20px] font-semibold">Connect Gemini (free)</h2>
+        <h2 className="text-[20px] font-semibold">Optional: AI editing with Gemini (free)</h2>
+        <p className="text-sm text-slate-500 mt-1">Research, scripts and shots run on your Claude plan and don't need this. A Gemini key only adds footage analysis and automatic editing in Mithu.</p>
         <ol className="mt-2 text-sm text-slate-600 grid gap-1.5 list-decimal pl-5">
           <li>Open <a className="text-brand font-semibold inline-flex items-center gap-1" href="https://aistudio.google.com/apikey" target="_blank" rel="noreferrer">Google AI Studio <ExternalLink size={12} /></a> and sign in with Google.</li>
           <li>Click <b>Create API key</b> and copy it. No card needed on the free tier.</li>

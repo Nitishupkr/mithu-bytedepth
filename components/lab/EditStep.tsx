@@ -5,6 +5,7 @@ import { Renderer, pickMime } from "./renderer";
 import { planEdit, reviseEdit, sanitizePlan } from "./ai";
 import { captionFont } from "./fonts";
 import { Err, Tile, useRun, type StepProps } from "./Steps";
+import { editBrief, openInClaude } from "./handoff";
 import { planDuration, type CaptionStyle, type EditPlan, type Grade } from "./types";
 
 const QUICK = ["Make the hook punchier and faster", "Cut it under 20 seconds", "Faster cuts, more energy", "Add more zoom punch-ins", "Remove the slow part in the middle", "Use clean subtitles instead"];
@@ -19,7 +20,7 @@ function cssFont(v: string, fallback: string) {
   return f || fallback;
 }
 
-export function EditStep({ p, set, brand, files }: StepProps) {
+export function EditStep({ p, set, brand, files, gemini }: StepProps) {
   const { busy, err, run } = useRun();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const rRef = useRef<Renderer | null>(null);
@@ -105,12 +106,34 @@ export function EditStep({ p, set, brand, files }: StepProps) {
   }
   if (!plan)
     return (
-      <div className="card p-8 text-center">
-        <div className="mx-auto size-16 rounded-3xl glass-deep grid place-items-center"><Clapperboard size={28} /></div>
-        <h2 className="text-3xl font-bold mt-4">Let Mithu edit it</h2>
-        <p className="text-slate-500 mt-2 max-w-[56ch] mx-auto">Mithu picks your best takes, cuts out the fumbles, matches your reference reels' pace, captions every word and adds zooms, titles and a colour grade. You get a live preview, then a video to download.</p>
-        <button className="btn-primary mt-6 !min-h-12 !px-7 text-base" disabled={!!busy || !p.clips.some((c) => c.analysis)} onClick={make}>{busy ? <><Loader2 size={18} className="animate-spin" /> Editing your video…</> : <><Wand2 size={18} /> Make the edit</>}</button>
-        <Err msg={err} />
+      <div className="grid gap-5 lg:grid-cols-2 items-start">
+        <div className="card p-6 md:p-8">
+          <div className="size-14 rounded-2xl glass-deep grid place-items-center"><Clapperboard size={24} /></div>
+          <h2 className="text-2xl font-bold mt-4">Edit in your other Claude</h2>
+          <p className="text-slate-500 mt-2">Copy the edit brief (script, shot list, caption) into the Claude you edit with, then upload your clips and reference reels there.</p>
+          <div className="flex flex-wrap gap-2 mt-5">
+            <button className="btn-primary" onClick={() => { void navigator.clipboard.writeText(editBrief(p)); setCopied(true); setTimeout(() => setCopied(false), 1500); }}><Copy size={16} /> {copied ? "Copied" : "Copy edit brief"}</button>
+            <button className="btn-ghost" onClick={() => openInClaude(editBrief(p))}><ExternalLink size={16} /> Open in Claude</button>
+          </div>
+          {p.script && (
+            <Tile className="mt-5">
+              <div className="label !mt-0">Caption for Instagram</div>
+              <p className="text-sm whitespace-pre-wrap">{p.script.caption}{"\n\n"}{p.script.hashtags}</p>
+              <button className="btn-ghost btn-sm mt-3" onClick={() => void navigator.clipboard.writeText(`${p.script!.caption}\n\n${p.script!.hashtags}`)}><Copy size={14} /> Copy caption</button>
+            </Tile>
+          )}
+          <label className="flex items-center gap-2 mt-5 text-sm font-semibold cursor-pointer">
+            <input type="checkbox" className="size-4 accent-[#4f7bff]" checked={!!p.posted} onChange={(e) => { const v = e.target.checked; set((x) => ({ ...x, posted: v })); }} /> Posted on Instagram
+          </label>
+        </div>
+        <div className="card p-6 md:p-8">
+          <span className="pill">Optional</span>
+          <h2 className="text-xl font-semibold mt-3">Or let Mithu edit it</h2>
+          <p className="text-slate-500 mt-2 text-sm">With a free Gemini key, Mithu watches your footage, picks the best takes, captions every word and renders the video here. Add clips in the Footage step first.</p>
+          <button className="btn-ghost mt-5" disabled={!!busy || !gemini || !p.clips.some((c) => c.analysis)} onClick={make}>{busy ? <><Loader2 size={16} className="animate-spin" /> Editing your video…</> : <><Wand2 size={16} /> Make the edit</>}</button>
+          {!gemini && <p className="text-xs text-slate-500 mt-2">Needs a free Gemini key (the "AI edit" button at the top).</p>}
+          <Err msg={err} />
+        </div>
       </div>
     );
 
