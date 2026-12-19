@@ -81,6 +81,15 @@ create table if not exists media_tags (
   pillar text not null
 );
 
+create table if not exists video_projects (
+  id uuid primary key default gen_random_uuid(),
+  title text not null default 'Untitled video',
+  data jsonb not null default '{}'::jsonb,
+  created_by uuid references auth.users(id) on delete set null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
 create table if not exists insights (
   id uuid primary key default gen_random_uuid(),
   kind text not null default 'overview',
@@ -91,7 +100,7 @@ create table if not exists insights (
 do $$
 declare t text;
 begin
-  foreach t in array array['settings','ideas','tasks','ad_days','store_days','ig_posts','media_tags','insights'] loop
+  foreach t in array array['settings','ideas','tasks','ad_days','store_days','ig_posts','media_tags','insights','video_projects'] loop
     execute format('alter table %I enable row level security', t);
     execute format('drop policy if exists team_all on %I', t);
     execute format('create policy team_all on %I for all to authenticated using (is_team_member()) with check (is_team_member())', t);

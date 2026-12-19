@@ -4,6 +4,7 @@ Content studio and growth dashboard for **@nitisfoundry** and **Bytedepth**.
 
 - **Overview:** revenue vs ad spend, ROAS against break-even, blended ROAS (MER), share of sales from Meta, ad funnel, campaign leaderboard, content pipeline, and **Mithu insights** (a health score, what changed, this week's priorities, and video ideas that double as ads, written by Claude from your real numbers).
 - **Script studio:** idea → 3 hooks, timed script, numbered shot list with framing sketches and phone positions, lighting, audio, edit steps, caption, and how to cut it into an ad.
+- **Video Lab (free, runs on Gemini):** idea → research on what's working in Meta ads and reels → editable script → shots and angles → upload raw footage and reference reels → Gemini watches the clips and plans the cut → live preview with captions, zooms, titles and colour grade → render a 1080×1920 video in the browser and download it → ask for changes in plain words.
 - **Content board:** drag-and-drop pipeline (Idea → Scripted → Shot → Edited → Posted) with a 14-day calendar.
 - **Instagram:** followers, reach, engagement and save rate, views by pillar / format / weekday, top posts. Live from the Instagram API, or a manual log.
 - **Meta Ads & sales:** daily spend and revenue, campaigns and top ads with Scale / Hold / Cut / Refresh verdicts, store revenue from Shopify. Live, or via Ads Manager CSV import and manual daily numbers.
@@ -36,6 +37,25 @@ Create a key at [console.anthropic.com](https://console.anthropic.com) → API k
 3. **Deploy.** Open the URL and sign in.
 
 At this point everything works with manual data: CSV import from Ads Manager, daily store numbers, and a manual Instagram log.
+
+### 3b. Video Lab: free Gemini key
+1. Open [Google AI Studio](https://aistudio.google.com/apikey), sign in and **Create API key** (no card needed on the free tier).
+2. Already set up Supabase before? Run this once in **SQL Editor** (new installs get it from `schema.sql`):
+   ```sql
+   create table if not exists video_projects (
+     id uuid primary key default gen_random_uuid(),
+     title text not null default 'Untitled video',
+     data jsonb not null default '{}'::jsonb,
+     created_by uuid references auth.users(id) on delete set null,
+     created_at timestamptz not null default now(),
+     updated_at timestamptz not null default now()
+   );
+   alter table video_projects enable row level security;
+   create policy team_all on video_projects for all to authenticated using (is_team_member()) with check (is_team_member());
+   ```
+3. In Vercel add `GEMINI_API_KEY` and redeploy. Or paste the key in Video Lab with the key button to use it on one device.
+
+How it works: clips stay on your device (IndexedDB) and go straight from the browser to Gemini, which deletes them after analysing; nothing big passes through Vercel. The final video is rendered in your browser in real time, so keep the tab open while it renders. Chrome on a laptop gives the best results (MP4 on recent Chrome).
 
 ### 4. Optional: live Meta Ads + Instagram
 1. Your Instagram must be a Professional account linked to a Facebook Page in your Meta Business portfolio.

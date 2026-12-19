@@ -1,12 +1,13 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, Clapperboard, KanbanSquare, Camera, BarChart3, Briefcase, GraduationCap, Settings, LogOut } from "lucide-react";
+import { LayoutDashboard, Clapperboard, Wand2, KanbanSquare, Camera, BarChart3, Briefcase, GraduationCap, Settings, LogOut } from "lucide-react";
 import { signOut } from "@/app/actions";
 
 const LINKS = [
   { href: "/", label: "Overview", icon: LayoutDashboard },
   { href: "/studio", label: "Script studio", icon: Clapperboard },
+  { href: "/lab", label: "Video Lab", icon: Wand2 },
   { href: "/board", label: "Content board", icon: KanbanSquare },
   { href: "/instagram", label: "Instagram", icon: Camera },
   { href: "/ads", label: "Meta Ads & sales", icon: BarChart3 },
